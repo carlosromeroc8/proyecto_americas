@@ -17,7 +17,7 @@ Stack: Next.js 16 + Supabase (PostgreSQL, Auth) + Vercel.
 
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://<id-del-proyecto>.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=<clave anon public o publishable>
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clave publishable (sb_publishable_…)>
    ```
 
 2. En Supabase, abre **SQL Editor** y ejecuta cada archivo de `supabase/migrations/` en orden.

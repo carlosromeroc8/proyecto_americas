@@ -49,11 +49,8 @@ for (const archivo of archivos) {
   console.log(`Migración aplicada: ${archivo}`);
 }
 
-// Permisos por defecto que Supabase da en el esquema public.
-await db.exec(`
-  grant usage on schema public to anon, authenticated;
-  grant all on all tables in schema public to anon, authenticated;
-`);
+// Como en los proyectos nuevos de Supabase, no se dan permisos automáticos sobre
+// las tablas: las migraciones deben conceder lo que la app necesita.
 
 async function crearUsuario(email, appMeta = {}, userMeta = {}) {
   const { rows } = await db.query(
@@ -145,12 +142,10 @@ comprobar("un administrador desactivado pierde sus permisos", adminInactivoVe ==
 await comoUsuario(admin, () => db.query("update public.perfiles set activo = true where id = $1", [admin]));
 comprobar("y no puede reactivarse a sí mismo", (await perfil(admin)).activo === false);
 
-const anonVe = await (async () => {
-  await db.exec("set role anon");
-  try { return (await db.query("select count(*)::int n from public.perfiles")).rows[0].n; }
-  finally { await db.exec("reset role"); }
-})();
-comprobar("un visitante sin sesión no ve perfiles", anonVe === 0);
+await fallaCon(
+  "un visitante sin sesión no puede leer perfiles",
+  "set role anon; select count(*) from public.perfiles",
+).finally(() => db.exec("reset role"));
 
 console.log(fallos ? `\n${fallos} prueba(s) fallaron.` : "\nTodas las pruebas pasaron.");
 process.exit(fallos ? 1 : 0);
